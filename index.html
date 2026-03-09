@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>רכבת הקופים – מסע אל המסיבה</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Varela+Round&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --sky: #7dd3fc;
+  --sky-light: #e0f4ff;
+  --grass: #86efac;
+  --sun: #fde68a;
+  --orange: #fb923c;
+  --pink: #f472b6;
+  --purple: #c084fc;
+  --red: #f87171;
+  --white: #ffffff;
+  --dark: #1e293b;
+  --track: #92400e;
+  --track-light: #d97706;
+  --card-shadow: 0 6px 0 rgba(0,0,0,0.15);
+  --card-shadow-hover: 0 10px 0 rgba(0,0,0,0.18);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 0;
+  font-family: 'Varela Round', 'Arial Rounded MT Bold', sans-serif;
+  background: linear-gradient(180deg, var(--sky) 0%, var(--sky-light) 55%, var(--grass) 100%);
+  min-height: 100vh;
+  color: var(--dark);
+  direction: rtl;
+  overflow: hidden;
+}
+body::before, body::after {
+  content: '';
+  position: fixed;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.55);
+  pointer-events: none;
+  z-index: 0;
+}
+body::before {
+  width: 300px; height: 100px;
+  top: 8%; left: 5%;
+  box-shadow: 180px -20px 0 80px rgba(255,255,255,0.55), -80px 10px 0 60px rgba(255,255,255,0.4);
+}
+body::after {
+  width: 200px; height: 70px;
+  top: 18%; right: 22%;
+  box-shadow: 120px -10px 0 50px rgba(255,255,255,0.45);
+}
+#game-container {
+  width: 100vw; height: 100vh;
+  overflow: hidden; position: relative;
+  padding-right: 160px; z-index: 1;
+}
+.screen {
+  width: 100%; height: 100%;
+  position: absolute; top: 0; left: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 20px; z-index: 1;
+}
+.hidden { display: none !important; }
+
+/* CONDUCTOR */
+.conductor-container {
+  display: flex; flex-direction: column; align-items: center;
+  margin-bottom: 1.5rem;
+  animation: conductorBounce 2s ease-in-out infinite;
+}
+@keyframes conductorBounce {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+.conductor { width: 130px; height: auto; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.2)); }
+.speech-bubble {
+  position: relative;
+  background: var(--white);
+  border-radius: 20px;
+  padding: 1rem 1.4rem;
+  margin-top: 0.5rem;
+  border: 3px solid var(--orange);
+  max-width: 400px; text-align: center;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.1rem; color: var(--dark);
+  box-shadow: 0 5px 0 #d97706, 0 8px 16px rgba(0,0,0,0.12);
+  line-height: 1.5;
+}
+.speech-bubble::before {
+  content: ''; position: absolute;
+  top: -18px; left: 50%; transform: translateX(-50%);
+  border: 9px solid transparent; border-bottom-color: var(--orange);
+}
+.speech-bubble::after {
+  content: ''; position: absolute;
+  top: -12px; left: 50%; transform: translateX(-50%);
+  border: 8px solid transparent; border-bottom-color: var(--white);
+}
+
+/* COUNT SELECTOR */
+.monkey-selector { display: flex; gap: 1.2rem; margin: 1.5rem 0; }
+.monkey-count-option {
+  width: 80px; height: 80px;
+  background: var(--white); border: 4px solid var(--orange); border-radius: 50%;
+  font-family: 'Fredoka One', cursive; font-size: 2rem; color: var(--orange);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 0 #d97706;
+  transition: transform 0.15s, box-shadow 0.15s;
+  user-select: none;
+}
+.monkey-count-option:hover, .monkey-count-option.selected {
+  transform: translateY(-4px); background: var(--orange); color: var(--white);
+  box-shadow: 0 10px 0 #c2410c;
+}
+
+/* START BUTTON */
+.game-button {
+  background: linear-gradient(135deg, var(--orange), #f97316);
+  color: var(--white); border: none;
+  padding: 1rem 2.5rem; border-radius: 50px;
+  font-family: 'Fredoka One', cursive; font-size: 1.4rem;
+  cursor: pointer; box-shadow: 0 7px 0 #c2410c, 0 10px 20px rgba(0,0,0,0.2);
+  transition: transform 0.15s, box-shadow 0.15s; margin-top: 1rem;
+}
+.game-button:hover { transform: translateY(-3px); box-shadow: 0 10px 0 #c2410c; }
+.game-button:active { transform: translateY(3px); box-shadow: 0 3px 0 #c2410c; }
+
+/* TRAIN */
+.train-container {
+  width: 100%; height: 190px;
+  position: relative; overflow: hidden; margin: 12px 0;
+}
+.train-container::after {
+  content: ''; position: absolute;
+  bottom: 0; left: 0; right: 0; height: 32px;
+  background: repeating-linear-gradient(90deg, #86efac 0px, #86efac 18px, #4ade80 18px, #4ade80 36px);
+}
+.train-container::before {
+  content: ''; position: absolute;
+  bottom: 32px; left: 0; right: 0; height: 18px;
+  background:
+    repeating-linear-gradient(90deg, var(--track) 0px, var(--track) 30px, transparent 30px, transparent 50px),
+    linear-gradient(180deg, var(--track-light) 0px, var(--track-light) 4px, transparent 4px),
+    linear-gradient(180deg, transparent 12px, var(--track-light) 12px, var(--track-light) 16px, transparent 16px);
+}
+.train {
+  display: flex;
+  flex-direction: row-reverse;  /* engine on RIGHT, cars grow leftward */
+  position: absolute;
+  bottom: 44px;
+  right: 20px;                  /* anchored to right side */
+  align-items: flex-end;
+  gap: 6px;
+  transition: right 0.8s ease-in-out;
+}
+.train-engine { width: 170px; height: 130px; flex-shrink: 0; }
+.train-engine img { width: 100%; height: 100%; object-fit: contain; }
+.train-car {
+  width: 120px; height: 100px;
+  background: rgba(255,255,255,0.88);
+  border-radius: 14px 14px 6px 6px;
+  border: 3px solid var(--orange);
+  box-shadow: 0 4px 0 #d97706;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  transition: transform 0.3s;
+}
+.train-car.wrong-riding {
+  border-color: var(--red);
+  box-shadow: 0 4px 0 #b91c1c;
+  animation: wrongShake 0.4s ease-in-out;
+}
+@keyframes wrongShake {
+  0%,100% { transform: translateX(0); }
+  25%     { transform: translateX(-6px) rotate(-3deg); }
+  75%     { transform: translateX(6px) rotate(3deg); }
+}
+.train-car.wrong-exit {
+  animation: wrongExit 1s ease-in forwards;
+}
+@keyframes wrongExit {
+  0%   { transform: translateY(0) scale(1); opacity: 1; }
+  40%  { transform: translateY(-30px) scale(1.1); opacity: 1; }
+  100% { transform: translateY(60px) scale(0.3); opacity: 0; }
+}
+.train-car::before, .train-car::after {
+  content: ''; position: absolute; bottom: -13px;
+  width: 20px; height: 20px;
+  background: var(--track); border-radius: 50%; border: 3px solid var(--track-light);
+}
+.train-car::before { right: 14px; }
+.train-car::after  { left: 14px; }
+.train-car img { width: 75%; height: 75%; object-fit: contain; }
+
+/* MONKEY CARDS */
+#station-monkeys {
+  display: flex; gap: 1.2rem;
+  justify-content: center; flex-wrap: wrap; padding: 1rem;
+}
+.monkey-card {
+  display: flex; flex-direction: column; align-items: center;
+  cursor: pointer; padding: 0.6rem; border-radius: 20px;
+  background: var(--white); border: 3px solid transparent;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+}
+.monkey-card:hover {
+  transform: translateY(-8px) scale(1.06);
+  box-shadow: var(--card-shadow-hover); border-color: var(--orange);
+}
+.monkey-card img { width: 110px; height: 110px; object-fit: contain; }
+.monkey-card span { display: none; }
+
+/* STATS */
+#game-stats {
+  position: fixed; top: 1rem; left: 1rem;
+  background: var(--white); padding: 0.6rem 1.1rem;
+  border-radius: 50px; box-shadow: 0 4px 0 rgba(0,0,0,0.12);
+  display: flex; gap: 1.2rem; align-items: center;
+  font-family: 'Fredoka One', cursive; font-size: 1rem;
+  border: 2.5px solid var(--sun); z-index: 200;
+}
+
+/* SIDE LIST */
+.side-column {
+  position: fixed; right: 0; top: 0;
+  width: 155px; height: 100vh;
+  background: linear-gradient(180deg, #fff8f0 0%, #fff 100%);
+  padding: 0.8rem; border-left: 3px solid var(--sun);
+  box-shadow: -4px 0 20px rgba(0,0,0,0.1);
+  display: flex; flex-direction: column; gap: 0.6rem;
+  z-index: 100;
+  transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+}
+.side-column.hidden { transform: translateX(105%); }
+.side-column h3 {
+  text-align: center; margin: 0; padding: 0.4rem;
+  font-family: 'Fredoka One', cursive; font-size: 1rem;
+  color: var(--orange); border-bottom: 2px dashed var(--sun);
+}
+.side-monkey-list {
+  display: flex; flex-direction: column; gap: 0.5rem;
+  overflow-y: auto; padding: 0.3rem;
+}
+.side-monkey-list .monkey-card { padding: 0.4rem; box-shadow: 0 3px 0 rgba(0,0,0,0.1); }
+.side-monkey-list .monkey-card img { width: 75px; height: 75px; }
+
+/* HINT BUTTON */
+.hint-button {
+  position: fixed; right: 1rem; top: 1rem;
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+  color: var(--white); border: none;
+  padding: 0.55rem 1rem; border-radius: 50px;
+  font-family: 'Fredoka One', cursive; font-size: 0.9rem;
+  cursor: pointer; z-index: 101; display: none;
+  box-shadow: 0 4px 0 #7c3aed;
+  transition: transform 0.15s;
+}
+.hint-button:hover { transform: scale(1.05); }
+.hint-button.visible { display: block; }
+
+/* BACKGROUNDS */
+.station-bg, .party-bg {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%; object-fit: cover; z-index: -1;
+}
+#collected-monkeys {
+  display: flex; gap: 1.2rem;
+  justify-content: center; flex-wrap: wrap;
+  padding: 1rem 1.5rem;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(8px);
+  border-radius: 24px; border: 3px solid var(--pink);
+  box-shadow: 0 8px 0 rgba(244,114,182,0.3); z-index: 2;
+}
+
+/* FEEDBACK */
+.feedback {
+  position: fixed; bottom: 2rem; left: 50%;
+  transform: translateX(-50%);
+  background: var(--red); color: var(--white);
+  border-radius: 50px; padding: 0.8rem 1.8rem;
+  font-family: 'Fredoka One', cursive; font-size: 1.1rem;
+  box-shadow: 0 5px 0 #b91c1c;
+  animation: popIn 0.3s cubic-bezier(.34,1.56,.64,1);
+  z-index: 300;
+}
+
+/* ANIMATIONS */
+@keyframes popIn {
+  from { transform: translateX(-50%) scale(0.5); opacity: 0; }
+  to   { transform: translateX(-50%) scale(1);   opacity: 1; }
+}
+@keyframes trainMove {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-130%); }
+}
+.moving { animation: trainMove 3s linear forwards; }
+@keyframes jump {
+  0%,100% { transform: translateY(0) scale(1); }
+  40%     { transform: translateY(-22px) scale(1.1); }
+  70%     { transform: translateY(-10px) scale(1.05); }
+}
+.jumping { animation: jump 0.55s ease-in-out; }
+@keyframes dance {
+  0%,100% { transform: rotate(-8deg) scale(1); }
+  25%     { transform: rotate(8deg)  scale(1.1); }
+  50%     { transform: rotate(-8deg) scale(1); }
+  75%     { transform: rotate(8deg)  scale(1.1); }
+}
+.dancing { animation: dance 0.6s ease-in-out infinite; }
+#station-monkeys .monkey-card:nth-child(1) { animation: popIn 0.3s 0.05s both; }
+#station-monkeys .monkey-card:nth-child(2) { animation: popIn 0.3s 0.15s both; }
+#station-monkeys .monkey-card:nth-child(3) { animation: popIn 0.3s 0.25s both; }
+#station-monkeys .monkey-card:nth-child(4) { animation: popIn 0.3s 0.35s both; }
+  </style>
+</head>
+<body>
+
+  <div class="side-column">
+    <h3>הקופים למסיבה</h3>
+    <div id="side-monkey-list" class="side-monkey-list"></div>
+  </div>
+
+  <div id="game-container">
+
+    <div id="monkey-count-screen" class="screen">
+      <div class="conductor-container">
+        <img src="TRAIN_CONDUCTOR.gif" alt="מדריך הרכבת" class="conductor">
+        <div class="speech-bubble">כמה קופים תרצו לאסוף למסיבה? בחרו מספר:</div>
+      </div>
+      <div class="monkey-selector">
+        <div class="monkey-count-option" data-count="3">3</div>
+        <div class="monkey-count-option" data-count="4">4</div>
+        <div class="monkey-count-option" data-count="5">5</div>
+      </div>
+    </div>
+
+    <div id="start-screen" class="screen hidden">
+      <div class="conductor-container">
+        <img src="TRAIN_CONDUCTOR.gif" alt="מדריך הרכבת" class="conductor">
+        <div class="speech-bubble">ברוכים הבאים לרכבת הקופים!<br>עליכם לאסוף את הקופים מהרשימה כדי להביא אותם למסיבה.</div>
+      </div>
+      <button id="start-game" class="game-button">התחל משחק 🚂</button>
+    </div>
+
+    <div id="station-screen" class="screen hidden">
+      <div id="game-stats">
+        <span>🐒 נאספו: <span id="collected-count">0</span></span>
+        <span>🚉 תחנות: <span id="station-count">0</span></span>
+      </div>
+      <div class="train-container">
+        <div id="train" class="train"></div>
+      </div>
+      <div id="station-monkeys"></div>
+      <div id="feedback" class="feedback hidden">לא נכון, נסו שוב 😅</div>
+    </div>
+
+    <div id="interim-station" class="screen hidden">
+      <img id="station-image" class="station-bg" alt="תחנת ביניים">
+      <div class="conductor-container">
+        <img src="TRAIN_CONDUCTOR.gif" alt="מדריך הרכבת" class="conductor">
+        <div class="speech-bubble" id="interim-message"></div>
+      </div>
+    </div>
+
+    <div id="party-screen" class="screen hidden">
+      <img src="מסיבה.gif" alt="מסיבה" class="party-bg">
+      <div class="conductor-container">
+        <img src="TRAIN_CONDUCTOR.gif" alt="מדריך הרכבת" class="conductor">
+        <div class="speech-bubble">🎉 כל הכבוד! כל הקופים הגיעו למסיבה!<br>בחרו קוף כדי לשמוע את השיר המלא שלו.</div>
+      </div>
+      <div id="collected-monkeys"></div>
+    </div>
+
+  </div>
+
+  <script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const monkeys = [
+  { id: 'cuteboy',    name: 'קיוט בוי',    image: 'קוף_CUTEBOY_1.png',        shortSong: 'CuteBoy.mp3',              fullSong: 'cuteboy_full.mp3' },
+  { id: 'balloon',    name: 'בלון',         image: 'קוף_בלון.png',              shortSong: 'בלון.mp3',                 fullSong: 'בלון_full.mp3' },
+  { id: 'banana',     name: 'בננה',         image: 'קוף_בננה_1.png',            shortSong: 'בננה.mp3',                 fullSong: 'banna_full.mp3' },
+  { id: 'bubblegum',  name: 'גומיגם',       image: 'קוף_גומיגם_1.png',          shortSong: 'גומיגם.mp3',               fullSong: 'gumigum_full.mp3' },
+  { id: 'waterwater', name: 'מים מים',      image: 'קוף_מיםמים_1.png',          shortSong: 'מיםמים.mp3',               fullSong: 'מיםמים_full.mp3' },
+  { id: 'birthday',   name: 'יום הולדת',   image: 'קוף_אליעדיוםהולדת.png',    shortSong: 'אליעדיוםהולדת.mp3',       fullSong: 'birthday_full.mp3' },
+  { id: 'bears',      name: 'דובים',        image: 'קוף_דובים.png',             shortSong: 'דובים.mp3',                fullSong: 'דובים_full.mp3' },
+  { id: 'littly',     name: 'ליטלי',        image: 'קוף_ליטליאלהמסיבה.png',    shortSong: 'ליטליאלהמסיבה.mp3',       fullSong: 'ליטליאלהמסיבה_full.mp3' },
+  { id: 'potato',     name: 'תפוח אדמה',   image: 'קוף_מהתפוחאדמה_1.png',     shortSong: 'מהתפוחאדמה.mp3',          fullSong: 'מהתפוחאדמה_full.mp3' }
+];
+
+const distractorMonkeys = [
+  { id: 'cuteboy2',    name: 'קיוט בוי 2', image: 'קוף_CUTEBOY_2.png' },
+  { id: 'cuteboy3',    name: 'קיוט בוי 3', image: 'קוף_CUTEBOY_3.png' },
+  { id: 'banana2',     name: 'בננה 2',     image: 'קוף_בננה_2.png' },
+  { id: 'banana3',     name: 'בננה 3',     image: 'קוף_בננה_3.png' },
+  { id: 'waterwater2', name: 'מים מים 2',  image: 'קוף_מיםמים_2.png' },
+  { id: 'todubum',     name: 'טודובום',    image: 'קוף_טודובום.png' }
+];
+
+const stations = [
+  { id: 'school', image: 'ביתספר.gif', name: 'בית הספר' },
+  { id: 'market', image: 'שוק.gif',    name: 'השוק' }
+];
+
+// ─── GAME ────────────────────────────────────────────────────────────────────
+
+class MonkeyTrainGame {
+  constructor() {
+    this.collectedMonkeys = [];
+    this.targetMonkeyCount = 0;
+    this.availableMonkeys = [];
+    this.trainMonkeys = [];
+    this.stationCount = 0;
+    this.currentAudio = null;
+    this.isLocked = false;
+    this.currentCorrectMonkey = null;
+    this.usedWrongDistractors = new Set();
+
+    this.initializeGame();
+  }
+
+  initializeGame() {
+    this.showScreen('monkey-count-screen');
+
+    document.querySelectorAll('.monkey-count-option').forEach(option => {
+      option.addEventListener('click', () => {
+        document.querySelectorAll('.monkey-count-option').forEach(o => o.classList.remove('selected'));
+        option.classList.add('selected');
+        this.selectMonkeyCount(parseInt(option.dataset.count));
+      });
+    });
+
+    document.getElementById('start-game').addEventListener('click', () => this.startGame());
+
+    // Hint button
+    const btn = document.createElement('button');
+    btn.className = 'hint-button';
+    btn.textContent = '🐒 רמז';
+    btn.addEventListener('click', () => {
+      this.showSideList(true);
+      setTimeout(() => this.showSideList(false), 3000);
+    });
+    document.body.appendChild(btn);
+  }
+
+  selectMonkeyCount(count) {
+    this.targetMonkeyCount = count;
+    this.availableMonkeys = this.shuffle([...monkeys]).slice(0, count);
+    this.renderSideList();
+    this.showScreen('start-screen');
+  }
+
+  renderSideList() {
+    const list = document.getElementById('side-monkey-list');
+    list.innerHTML = this.availableMonkeys.map(m => `
+      <div class="monkey-card" data-id="${m.id}">
+        <img src="${m.image}" alt="${m.name}">
+      </div>`).join('');
+    this.updateSideList();
+  }
+
+  updateSideList() {
+    const list = document.getElementById('side-monkey-list');
+    this.availableMonkeys.forEach(m => {
+      const card = list.querySelector(`[data-id="${m.id}"]`);
+      if (card) card.style.opacity = this.collectedMonkeys.includes(m) ? '0.3' : '1';
+    });
+  }
+
+  showSideList(show) {
+    document.querySelector('.side-column').classList.toggle('hidden', !show);
+    document.querySelector('.hint-button')?.classList.toggle('visible', !show);
+  }
+
+  startGame() {
+    this.showScreen('station-screen');
+    this.showSideList(false);
+    this.initializeTrain();
+    this.generateStation();
+  }
+
+  initializeTrain() {
+    const train = document.getElementById('train');
+    train.innerHTML = `<div class="train-engine"><img src="רכבת.gif" alt="רכבת"></div>`;
+    this.trainMonkeys.forEach(m => this._addCar(m));
+    this._updateTrainPosition();
+  }
+
+  _updateTrainPosition() {
+    const train = document.getElementById('train');
+    if (!train) return;
+    // Each car ~126px wide. Engine stays on right, cars grow left.
+    // Shift train right so the leftmost (newest) car stays visible.
+    const carCount = this.trainMonkeys.length;
+    // No shifting needed – flex-direction: row-reverse keeps engine on right
+    // and new cars naturally appear to the left. Just ensure enough room.
+    train.style.right = '20px';
+  }
+
+  _addCar(monkey, isWrong = false) {
+    const train = document.getElementById('train');
+    if (!train) return null;
+    const car = document.createElement('div');
+    car.className = 'train-car jumping' + (isWrong ? ' wrong-riding' : '');
+    car.dataset.monkeyId = monkey.id;
+    car.innerHTML = `<img src="${monkey.image}" alt="${monkey.name}">`;
+    train.appendChild(car);
+    setTimeout(() => car.classList.remove('jumping'), 600);
+    return car;
+  }
+
+  generateStation() {
+    const container = document.getElementById('station-monkeys');
+    this.currentCorrectMonkey = this.availableMonkeys.find(m => !this.collectedMonkeys.includes(m));
+    if (!this.currentCorrectMonkey) return;
+
+    const wrong = this.getWrongMonkeys(3);
+    const all = this.shuffle([this.currentCorrectMonkey, ...wrong]);
+
+    container.innerHTML = all.map(m => `
+      <div class="monkey-card" data-id="${m.id}">
+        <img src="${m.image}" alt="${m.name}">
+      </div>`).join('');
+
+    container.querySelectorAll('.monkey-card').forEach(card => {
+      card.addEventListener('click', () => this.handleSelection(card.dataset.id));
+    });
+
+    document.getElementById('collected-count').textContent = this.collectedMonkeys.length;
+    document.getElementById('station-count').textContent = this.stationCount;
+  }
+
+  async handleSelection(id) {
+    if (this.isLocked) return;
+    this.isLocked = true;
+
+    if (id === this.currentCorrectMonkey.id) {
+      await this.onCorrect();
+    } else {
+      await this.onWrong(id);
+    }
+
+    this.isLocked = false;
+  }
+
+  async onCorrect() {
+    const monkey = this.currentCorrectMonkey;
+    this.collectedMonkeys.push(monkey);
+    this.trainMonkeys.push(monkey);
+    this._addCar(monkey);
+    this._updateTrainPosition();
+    this.usedWrongDistractors.clear();
+    await this.playSong(monkey.shortSong);
+    this.updateSideList();
+
+    if (this.collectedMonkeys.length === this.targetMonkeyCount) {
+      this.startParty();
+    } else {
+      this.showScreen('station-screen');
+      this.generateStation();
+    }
+  }
+
+  async onWrong(id) {
+    this.usedWrongDistractors.add(id);
+
+    // Find the wrong monkey object
+    const allPool = [...distractorMonkeys, ...monkeys];
+    const wrongMonkey = allPool.find(m => m.id === id);
+
+    // Add wrong monkey to train visually
+    const car = wrongMonkey ? this._addCar(wrongMonkey, true) : null;
+    this._updateTrainPosition();
+
+    // Brief pause so player sees it board
+    await this.wait(1200);
+
+    // Animate the wrong car out (falling off)
+    if (car) {
+      car.classList.add('wrong-exit');
+      await this.wait(1000);
+      car.remove();
+    }
+
+    const station = stations[Math.floor(Math.random() * stations.length)];
+    this.showInterim(station);
+    await this.wait(3000);
+    this.stationCount++;
+    this._updateTrainPosition();
+    this.showScreen('station-screen');
+    this.generateStation();
+  }
+
+  showInterim(station) {
+    this.showScreen('interim-station');
+    document.getElementById('station-image').src = station.image;
+    document.getElementById('interim-message').textContent =
+      `הרכבת הגיעה ל${station.name}! הקוף הלא נכון ירד כאן. נחזור לחפש את הקוף הנכון!`;
+  }
+
+  getWrongMonkeys(count) {
+    const targetIds = new Set(this.availableMonkeys.map(m => m.id));
+    const pool = [
+      ...distractorMonkeys,
+      ...monkeys.filter(m => !targetIds.has(m.id))
+    ].filter(m => !this.usedWrongDistractors.has(m.id));
+    return this.shuffle(pool).slice(0, count);
+  }
+
+  startParty() {
+    this.isLocked = false;  // ensure unlocked
+    this.showScreen('party-screen');
+    const container = document.getElementById('collected-monkeys');
+    container.innerHTML = this.trainMonkeys.map(m => `
+      <div class="monkey-card" data-id="${m.id}" style="cursor:pointer">
+        <img src="${m.image}" alt="${m.name}">
+      </div>`).join('');
+    container.querySelectorAll('.monkey-card').forEach(card => {
+      card.onclick = () => this.playFullSong(card.dataset.id);
+    });
+  }
+
+  async playFullSong(id) {
+    const monkey = monkeys.find(m => m.id === id);
+    if (!monkey) { console.error('monkey not found:', id); return; }
+    console.log('Playing:', monkey.fullSong);
+    if (this.currentAudio) { this.currentAudio.pause(); this.currentAudio = null; }
+    document.querySelectorAll('#collected-monkeys .monkey-card').forEach(c => {
+      c.style.border = c.dataset.id === id ? '3px solid var(--orange)' : '3px solid transparent';
+    });
+    const audio = new Audio(monkey.fullSong);
+    audio.onerror = (e) => console.error('Audio error:', e, audio.error?.code, audio.error?.message, monkey.fullSong);
+    audio.oncanplay = () => console.log('Can play:', monkey.fullSong);
+    this.currentAudio = audio;
+    try {
+      await audio.play();
+      console.log('Playing successfully');
+      document.querySelectorAll('#collected-monkeys .monkey-card img')
+        .forEach(img => img.classList.add('dancing'));
+    } catch(e) { 
+      console.error('Play failed:', e.name, e.message);
+    }
+  }
+
+  playSong(path) {
+    return new Promise(resolve => {
+      if (this.currentAudio) { this.currentAudio.pause(); this.currentAudio = null; }
+      const audio = new Audio(path);
+      this.currentAudio = audio;
+      const done = () => { this.currentAudio = null; resolve(); };
+      audio.addEventListener('ended', done);
+      audio.addEventListener('error', done);
+      audio.play().catch(done);
+    });
+  }
+
+  showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+    document.getElementById(id)?.classList.remove('hidden');
+  }
+
+  wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => new MonkeyTrainGame());
+  </script>
+</body>
+</html>
