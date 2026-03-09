@@ -315,13 +315,211 @@ body::after {
 #station-monkeys .monkey-card:nth-child(2) { animation: popIn 0.3s 0.15s both; }
 #station-monkeys .monkey-card:nth-child(3) { animation: popIn 0.3s 0.25s both; }
 #station-monkeys .monkey-card:nth-child(4) { animation: popIn 0.3s 0.35s both; }
+
+/* PRACTICE MODE */
+#practice-screen .practice-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.6rem; color: var(--dark);
+  text-align: center; margin-bottom: 0.5rem;
+}
+#practice-screen .practice-subtitle {
+  font-family: 'Varela Round', sans-serif;
+  font-size: 1rem; color: #555;
+  text-align: center; margin-bottom: 1rem;
+}
+.practice-options {
+  display: flex; gap: 2rem; justify-content: center;
+  flex-wrap: wrap; margin: 1rem 0;
+}
+.practice-card {
+  display: flex; flex-direction: column; align-items: center;
+  cursor: pointer; padding: 1rem; border-radius: 24px;
+  background: var(--white); border: 4px solid transparent;
+  box-shadow: 0 8px 0 rgba(0,0,0,0.12);
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+  position: relative;
+}
+.practice-card:hover {
+  transform: translateY(-8px) scale(1.06);
+  border-color: var(--orange);
+  box-shadow: 0 12px 0 rgba(0,0,0,0.15);
+}
+.practice-card img { width: 130px; height: 130px; object-fit: contain; }
+.practice-card span { display: none; }
+.practice-card.correct-flash {
+  border-color: #22c55e !important;
+  background: #f0fdf4 !important;
+  animation: correctFlash 0.5s ease-in-out;
+}
+.practice-card.wrong-flash {
+  border-color: var(--red) !important;
+  background: #fff1f1 !important;
+  animation: wrongShake 0.4s ease-in-out;
+}
+@keyframes correctFlash {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.12) rotate(-2deg); }
+}
+.practice-instruction {
+  background: var(--white); border: 3px solid var(--purple);
+  border-radius: 16px; padding: 0.8rem 1.4rem;
+  font-family: 'Fredoka One', cursive; font-size: 1.1rem;
+  color: var(--dark); text-align: center; margin-bottom: 0.5rem;
+  box-shadow: 0 4px 0 #9333ea44;
+}
+.practice-stars {
+  font-size: 1.8rem; text-align: center; margin: 0.3rem 0;
+  min-height: 2.2rem;
+}
+
+/* MONKEY ZOOM MODAL */
+.monkey-modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.55); z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+.monkey-modal-overlay.hidden { display: none; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.monkey-modal-box {
+  background: var(--white); border-radius: 32px;
+  padding: 2rem 2.5rem; text-align: center;
+  border: 5px solid var(--orange);
+  box-shadow: 0 14px 0 #d97706, 0 24px 50px rgba(0,0,0,0.3);
+  animation: popIn 0.35s cubic-bezier(.34,1.56,.64,1);
+  position: relative;
+  width: min(85vw, 420px);
+}
+.monkey-modal-box img {
+  width: min(70vw, 320px); height: min(70vw, 320px);
+  object-fit: contain;
+}
+
+.monkey-modal-box .monkey-name { display: none; }
+.monkey-modal-close {
+  position: absolute; top: 0.5rem; left: 0.7rem;
+  background: var(--red); color: white; border: none;
+  border-radius: 50%; width: 32px; height: 32px;
+  font-size: 1.1rem; cursor: pointer;
+  font-family: 'Fredoka One', cursive;
+  box-shadow: 0 3px 0 #b91c1c;
+}
+
+/* ARROW HINT on start screen - inline not absolute */
+.list-arrow-hint {
+  display: flex; align-items: center; gap: 0.6rem;
+  justify-content: center; margin: 0.6rem 0;
+  animation: arrowPulse 1.4s ease-in-out infinite;
+}
+@keyframes arrowPulse {
+  0%,100% { transform: translateX(0); }
+  50%      { transform: translateX(6px); }
+}
+.list-arrow-hint svg { width: 36px; height: 36px; flex-shrink: 0; }
+.list-arrow-hint .arrow-bubble {
+  background: var(--purple); color: var(--white);
+  border-radius: 14px; padding: 0.55rem 1.1rem;
+  font-family: 'Fredoka One', cursive; font-size: 1rem;
+  box-shadow: 0 4px 0 #7c3aed; white-space: nowrap;
+  cursor: pointer; transition: transform 0.15s;
+}
+.list-arrow-hint .arrow-bubble:hover { transform: scale(1.05); }
+
+/* READ ALOUD button */
+.read-aloud-btn {
+  background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+  color: white; border: none; border-radius: 50px;
+  padding: 0.45rem 1.1rem; font-size: 1.05rem;
+  cursor: pointer; box-shadow: 0 4px 0 #0369a1;
+  transition: transform 0.15s; margin-top: 0.5rem;
+  font-family: 'Fredoka One', cursive;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+}
+.read-aloud-btn:hover { transform: translateY(-2px); }
+.read-aloud-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0369a1; }
+.read-aloud-btn.speaking { background: linear-gradient(135deg, #fb923c, #f97316); box-shadow: 0 4px 0 #c2410c; }
+
+/* PRACTICE SHOW PHASE */
+.practice-show-card {
+  background: var(--white); border: 5px solid var(--orange);
+  border-radius: 28px; padding: 1.2rem 1.8rem;
+  box-shadow: 0 10px 0 #d97706, 0 16px 30px rgba(0,0,0,0.18);
+  display: inline-block; text-align: center;
+  animation: popIn 0.4s cubic-bezier(.34,1.56,.64,1);
+}
+.practice-show-card img {
+  width: min(55vw, 260px); height: min(55vw, 260px);
+  object-fit: contain;
+  animation: conductorBounce 1.5s ease-in-out infinite;
+}
+.practice-show-name { display: none; }
+.practice-next-btn {
+  display: block; margin: 1rem auto 0;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: white; border: none; border-radius: 50px;
+  padding: 0.8rem 2.2rem;
+  font-family: 'Fredoka One', cursive; font-size: 1.5rem;
+  cursor: pointer; box-shadow: 0 6px 0 #15803d;
+  transition: transform 0.15s, box-shadow 0.15s;
+  animation: arrowPulse 1.2s ease-in-out infinite;
+}
+.practice-next-btn:hover { transform: translateY(-3px); box-shadow: 0 9px 0 #15803d; }
+.practice-next-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #15803d; }
+
+/* PROGRESS BAR for practice */
+.practice-progress {
+  display: flex; gap: 0.4rem; justify-content: center; margin: 0.5rem 0;
+}
+.practice-dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #e2e8f0; border: 2px solid #cbd5e1;
+  transition: background 0.3s;
+}
+.practice-dot.done { background: #22c55e; border-color: #16a34a; }
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  #game-container { padding-right: 0; }
+  .side-column { display: none !important; }
+  .hint-button { display: none !important; }
+  .conductor { width: 90px !important; }
+  .speech-bubble { font-size: 0.95rem; padding: 0.75rem 1rem; max-width: 92vw; }
+  .monkey-card img { width: 80px !important; height: 80px !important; }
+  .practice-card img { width: 100px !important; height: 100px !important; }
+  #station-monkeys { gap: 0.7rem; }
+  .practice-options { gap: 1rem; }
+  .train-engine { width: 120px !important; height: 90px !important; }
+  .train-car { width: 85px !important; height: 72px !important; }
+  .monkey-count-option { width: 65px !important; height: 65px !important; font-size: 1.6rem !important; }
+  .list-arrow-hint { display: none; }
+  .game-button { font-size: 1.1rem; padding: 0.8rem 1.8rem; }
+}
+@media (max-width: 400px) {
+  .monkey-card img { width: 68px !important; height: 68px !important; }
+  .practice-card img { width: 88px !important; height: 88px !important; }
+  .speech-bubble { font-size: 0.85rem; }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  #game-container { padding-right: 120px; }
+  .side-column { width: 115px; }
+  .side-monkey-list .monkey-card img { width: 60px !important; height: 60px !important; }
+}
   </style>
 </head>
 <body>
 
-  <div class="side-column">
+  <div class="side-column hidden" id="side-column-panel">
     <h3>הקופים למסיבה</h3>
     <div id="side-monkey-list" class="side-monkey-list"></div>
+  </div>
+
+  <!-- MONKEY ZOOM MODAL -->
+  <div class="monkey-modal-overlay hidden" id="monkey-modal">
+    <div class="monkey-modal-box">
+      <button class="monkey-modal-close" id="modal-close">✕</button>
+      <img id="modal-img" src="" alt="">
+      <div class="monkey-name" id="modal-name"></div>
+    </div>
   </div>
 
   <div id="game-container">
@@ -341,9 +539,47 @@ body::after {
     <div id="start-screen" class="screen hidden">
       <div class="conductor-container">
         <img src="TRAIN_CONDUCTOR.gif" alt="מדריך הרכבת" class="conductor">
-        <div class="speech-bubble">ברוכים הבאים לרכבת הקופים!<br>עליכם לאסוף את הקופים מהרשימה כדי להביא אותם למסיבה.</div>
+        <div class="speech-bubble" id="start-instructions">
+          ברוכים הבאים לרכבת הקופים!<br>
+          עליכם לאסוף את הקופים מהרשימה כדי להביא אותם למסיבה.<br>
+          <span style="color:var(--purple);font-size:0.95em">👀 תסתכלו על הרשימה ותזכרו את הקופים!</span>
+        </div>
+        <button class="read-aloud-btn" id="read-aloud-start">🔊 הקראת הוראות</button>
+      </div>
+      <div class="list-arrow-hint">
+        <div class="arrow-bubble" id="practice-list-btn">לחצו לתרגול! 🐒</div>
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 20 L32 20 M24 12 L32 20 L24 28" stroke="#f97316" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
       </div>
       <button id="start-game" class="game-button">התחל משחק 🚂</button>
+    </div>
+
+    <!-- PRACTICE SCREEN -->
+    <div id="practice-screen" class="screen hidden">
+      <div class="conductor-container" style="margin-bottom:0.4rem">
+        <img src="TRAIN_CONDUCTOR.gif" alt="מדריך הרכבת" class="conductor" style="width:90px">
+        <div class="speech-bubble" id="practice-bubble" style="font-size:1rem;padding:0.7rem 1.1rem;max-width:340px">בואו נתרגל!</div>
+      </div>
+      <div class="practice-stars" id="practice-stars"></div>
+      <div class="practice-progress" id="practice-progress"></div>
+      <!-- PHASE A: show monkey to remember -->
+      <div id="practice-phase-show" class="hidden">
+        <div style="text-align:center">
+          <div class="practice-show-card">
+            <img id="practice-show-img" src="" alt="">
+            <div class="practice-show-name" id="practice-show-name"></div>
+          </div>
+          <button class="practice-next-btn" id="practice-next-btn">הבא ➜</button>
+        </div>
+      </div>
+      <!-- PHASE B: choose from 2 -->
+      <div id="practice-phase-choose" class="hidden">
+        <div class="practice-options" id="practice-options"></div>
+      </div>
+      <button class="game-button" id="practice-done-btn" style="margin-top:0.8rem;display:none">
+        התחל משחק 🚂
+      </button>
     </div>
 
     <div id="station-screen" class="screen hidden">
@@ -419,6 +655,9 @@ class MonkeyTrainGame {
     this.isLocked = false;
     this.currentCorrectMonkey = null;
     this.usedWrongDistractors = new Set();
+    this.practiceRound = 0;
+    this.practiceTotal = 0;
+    this.practiceCorrect = 0;
 
     this.initializeGame();
   }
@@ -436,6 +675,35 @@ class MonkeyTrainGame {
 
     document.getElementById('start-game').addEventListener('click', () => this.startGame());
 
+    // Modal close
+    document.getElementById('modal-close').addEventListener('click', () => {
+      document.getElementById('monkey-modal').classList.add('hidden');
+    });
+    document.getElementById('monkey-modal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('monkey-modal'))
+        document.getElementById('monkey-modal').classList.add('hidden');
+    });
+
+    // Read aloud - wire after voices load
+    const wireAfterVoices = () => {
+      this.wireReadAloud('read-aloud-start',
+        'ברוכים הבאים לרכבת הקופים! עליכם לאסוף את הקופים מהרשימה כדי להביא אותם למסיבה. תסתכלו על הרשימה ותזכרו את הקופים!');
+    };
+    if (window.speechSynthesis) {
+      if (speechSynthesis.getVoices().length) wireAfterVoices();
+      else speechSynthesis.onvoiceschanged = wireAfterVoices;
+    }
+
+    // Arrow hint → go to practice screen
+    document.getElementById('practice-list-btn')?.addEventListener('click', () => {
+      this.startPractice();
+    });
+
+    // Practice done → start real game
+    document.getElementById('practice-done-btn')?.addEventListener('click', () => {
+      this.startGame();
+    });
+
     // Hint button
     const btn = document.createElement('button');
     btn.className = 'hint-button';
@@ -447,20 +715,177 @@ class MonkeyTrainGame {
     document.body.appendChild(btn);
   }
 
+  // ── READ ALOUD ─────────────────────────────────────────────────────────────
+  speakText(text) {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.lang = 'he-IL';
+    utt.rate = 0.88;
+    utt.pitch = 1.1;
+    // Try to find a Hebrew voice
+    const voices = window.speechSynthesis.getVoices();
+    const heVoice = voices.find(v => v.lang.startsWith('he'));
+    if (heVoice) utt.voice = heVoice;
+    window.speechSynthesis.speak(utt);
+    return utt;
+  }
+
+  wireReadAloud(btnId, text) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('speaking')) {
+        window.speechSynthesis?.cancel();
+        btn.classList.remove('speaking');
+        btn.textContent = '🔊 הקראת הוראות';
+        return;
+      }
+      btn.classList.add('speaking');
+      btn.textContent = '⏹ עצור';
+      const utt = this.speakText(text);
+      if (utt) {
+        utt.onend = () => { btn.classList.remove('speaking'); btn.textContent = '🔊 הקראת הוראות'; };
+        utt.onerror = () => { btn.classList.remove('speaking'); btn.textContent = '🔊 הקראת הוראות'; };
+      }
+    });
+  }
+
+  // ── PRACTICE MODE ──────────────────────────────────────────────────────────
+  startPractice() {
+    this.practiceRound = 0;
+    this.practiceTotal = this.availableMonkeys.length;
+    this.practiceCorrect = 0;
+    this.showScreen('practice-screen');
+    this.showSideList(false);
+    this.runPracticeRound();
+  }
+
+  updatePracticeProgress(round, total) {
+    document.getElementById('practice-progress').innerHTML =
+      Array.from({length: total}, (_, i) =>
+        `<div class="practice-dot${i < round ? ' done' : ''}"></div>`
+      ).join('');
+    document.getElementById('practice-stars').textContent =
+      round > 0 ? '⭐'.repeat(Math.min(round, 5)) : '';
+  }
+
+  async runPracticeRound() {
+    const round = this.practiceRound;
+    const total = this.practiceTotal;
+    this.updatePracticeProgress(round, total);
+
+    if (round >= total) {
+      // All done!
+      document.getElementById('practice-phase-show').classList.add('hidden');
+      document.getElementById('practice-phase-choose').classList.add('hidden');
+      document.getElementById('practice-bubble').textContent = '🎉 כל הכבוד! עכשיו אפשר להתחיל!';
+      this.speakText('כל הכבוד! עכשיו אפשר להתחיל את המשחק!');
+      document.getElementById('practice-done-btn').style.display = 'inline-block';
+      return;
+    }
+
+    const correctMonkey = this.availableMonkeys[round];
+
+    // ── PHASE A: Show the monkey ──
+    document.getElementById('practice-phase-choose').classList.add('hidden');
+    document.getElementById('practice-phase-show').classList.remove('hidden');
+    document.getElementById('practice-show-img').src = correctMonkey.image;
+    document.getElementById('practice-show-img').alt = correctMonkey.name;
+    document.getElementById('practice-show-name').textContent = correctMonkey.name;
+    document.getElementById('practice-bubble').textContent =
+      `הסתכלו על הקוף וזכרו איך הוא נראה 👀 תעשו את הפרצוף שלו! כשאתם מוכנים – לחצו על החץ`;
+    this.speakText(`הסתכלו על הקוף וזכרו איך הוא נראה. תעשו את הפרצוף שלו! כשאתם מוכנים לחצו על הבא.`);
+
+    // Wait for the "הבא" button click
+    await new Promise(resolve => {
+      const btn = document.getElementById('practice-next-btn');
+      const handler = () => { btn.removeEventListener('click', handler); resolve(); };
+      btn.addEventListener('click', handler);
+    });
+
+    // ── PHASE B: Hide and choose ──
+    document.getElementById('practice-phase-show').classList.add('hidden');
+    document.getElementById('practice-phase-choose').classList.remove('hidden');
+    document.getElementById('practice-bubble').textContent = `איפה הקוף? מצאו אותו! 🐒`;
+    this.speakText(`איפה הקוף? מצאו אותו!`);
+
+    const targetIds = new Set(this.availableMonkeys.map(m => m.id));
+    const wrongPool = [
+      ...distractorMonkeys,
+      ...monkeys.filter(m => !targetIds.has(m.id))
+    ];
+    const wrongMonkey = this.shuffle(wrongPool)[0];
+    const options = this.shuffle([correctMonkey, wrongMonkey]);
+
+    const container = document.getElementById('practice-options');
+    container.innerHTML = options.map(m => `
+      <div class="practice-card" data-id="${m.id}">
+        <img src="${m.image}" alt="${m.name}">
+        <span>${m.name}</span>
+      </div>`).join('');
+
+    container.querySelectorAll('.practice-card').forEach(card => {
+      card.addEventListener('click', () => this.handlePracticeClick(card, correctMonkey));
+    });
+  }
+
+  async handlePracticeClick(card, correctMonkey) {
+    document.querySelectorAll('.practice-card').forEach(c => c.style.pointerEvents = 'none');
+
+    if (card.dataset.id === correctMonkey.id) {
+      card.classList.add('correct-flash');
+      document.getElementById('practice-bubble').textContent = `✅ כן! זה ${correctMonkey.name}! יופי מאוד!`;
+      this.speakText(`כן! נכון מאוד! זה ${correctMonkey.name}!`);
+      // Play short song as reward!
+      if (correctMonkey.shortSong) {
+        await this.wait(400);
+        await this.playSong(correctMonkey.shortSong);
+      } else {
+        await this.wait(1200);
+      }
+      this.practiceRound++;
+      this.runPracticeRound();
+    } else {
+      card.classList.add('wrong-flash');
+      document.getElementById('practice-bubble').textContent = `❌ לא... נסו שוב! איפה ${correctMonkey.name}?`;
+      this.speakText(`לא... נסו שוב! איפה ${correctMonkey.name}?`);
+      await this.wait(900);
+      card.classList.remove('wrong-flash');
+      document.querySelectorAll('.practice-card').forEach(c => c.style.pointerEvents = '');
+    }
+  }
+
   selectMonkeyCount(count) {
     this.targetMonkeyCount = count;
     this.availableMonkeys = this.shuffle([...monkeys]).slice(0, count);
     this.renderSideList();
     this.showScreen('start-screen');
+    // Show side list so kids can see/study monkeys
+    this.showSideList(true);
   }
 
   renderSideList() {
     const list = document.getElementById('side-monkey-list');
     list.innerHTML = this.availableMonkeys.map(m => `
-      <div class="monkey-card" data-id="${m.id}">
+      <div class="monkey-card" data-id="${m.id}" style="cursor:zoom-in" title="לחץ לראות בגדול">
         <img src="${m.image}" alt="${m.name}">
+        <span>${m.name}</span>
       </div>`).join('');
+    list.querySelectorAll('.monkey-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const monkey = this.availableMonkeys.find(m => m.id === card.dataset.id);
+        if (monkey) this.showMonkeyModal(monkey);
+      });
+    });
     this.updateSideList();
+  }
+
+  showMonkeyModal(monkey) {
+    document.getElementById('modal-img').src = monkey.image;
+    document.getElementById('modal-img').alt = monkey.name;
+    document.getElementById('modal-name').textContent = monkey.name;
+    document.getElementById('monkey-modal').classList.remove('hidden');
   }
 
   updateSideList() {
@@ -472,11 +897,13 @@ class MonkeyTrainGame {
   }
 
   showSideList(show) {
-    document.querySelector('.side-column').classList.toggle('hidden', !show);
+    const panel = document.getElementById('side-column-panel');
+    if (panel) panel.classList.toggle('hidden', !show);
     document.querySelector('.hint-button')?.classList.toggle('visible', !show);
   }
 
   startGame() {
+    document.getElementById('practice-done-btn').style.display = 'none';
     this.showScreen('station-screen');
     this.showSideList(false);
     this.initializeTrain();
@@ -524,6 +951,7 @@ class MonkeyTrainGame {
     container.innerHTML = all.map(m => `
       <div class="monkey-card" data-id="${m.id}">
         <img src="${m.image}" alt="${m.name}">
+        <span>${m.name}</span>
       </div>`).join('');
 
     container.querySelectorAll('.monkey-card').forEach(card => {
