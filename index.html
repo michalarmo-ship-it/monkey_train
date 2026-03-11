@@ -658,6 +658,7 @@ class MonkeyTrainGame {
     this.practiceRound = 0;
     this.practiceTotal = 0;
     this.practiceCorrect = 0;
+    this.lastCorrectPosition = -1;
 
     this.initializeGame();
   }
@@ -946,7 +947,17 @@ class MonkeyTrainGame {
     if (!this.currentCorrectMonkey) return;
 
     const wrong = this.getWrongMonkeys(3);
-    const all = this.shuffle([this.currentCorrectMonkey, ...wrong]);
+    let all;
+    // Shuffle until correct monkey is in a different position than last time
+    let attempts = 0;
+    do {
+      all = this.shuffle([this.currentCorrectMonkey, ...wrong]);
+      attempts++;
+    } while (
+      attempts < 10 &&
+      all.findIndex(m => m.id === this.currentCorrectMonkey.id) === this.lastCorrectPosition
+    );
+    this.lastCorrectPosition = all.findIndex(m => m.id === this.currentCorrectMonkey.id);
 
     container.innerHTML = all.map(m => `
       <div class="monkey-card" data-id="${m.id}">
